@@ -1,5 +1,19 @@
 # Changelog / 更新日志
 
+## v1.1.0
+
+### English
+
+- Packages the five Skill files from `caab84e` verbatim, including the updated figure-review and dual-format guidance.
+- Points both installation guides to the latest release and documents contest PDF size and print-spacing units.
+- Adds a runnable synthetic-data figure, repository checks, and a release checklist.
+
+### 简体中文
+
+- 发布 `caab84e` 中的审片与双格式交付规则，五个 Skill 文件及其 Frontmatter 按原文打包。
+- 双语安装说明指向最新版，补充美赛 PDF 体积与实寸间距的使用口径。
+- 增加可运行的合成数据示例、仓库校验和发布清单。
+
 ## v1.0.0
 
 ### English
