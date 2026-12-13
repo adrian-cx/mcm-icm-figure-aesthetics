@@ -37,7 +37,7 @@ style = {
 ### 局部窗、端帽与点边
 
 - `ax.inset_axes([x,y,w,h])` 设局部窗，以本轴比例坐标摆放，按实际 ROI 取原数据、范围和方向。`indicate_inset_zoom` 可连同轴窗。跨轴用 `ConnectionPatch`，源端 `coordsA="data"`、窗端 `coordsB="axes fraction"`，两角显式对应后 `fig.add_artist`，必要时 `set_in_layout(False)`。输出核图层和剪切。
-- `fill_between(x, lo, hi, linewidth=0, alpha=.18, zorder=1)` 上叠实线。密集背景点和高亮点分两个 `scatter` 图层，前者小且无描边，必要时仅对此层 `rasterized=True`。极少数焦点可用 `edgecolors="white", linewidths=.45`，避免所有点白边抹掉密度。
+- `fill_between(x, lo, hi, linewidth=0, alpha=.18, zorder=1)` 上叠实线。密集背景点用小点无描边，另设焦点 `scatter` 层，可用 `edgecolors="white", linewidths=.45`。
 - 复杂背景的主线可套 `path_effects.Stroke(linewidth=2.6, foreground=paper)` 与 `path_effects.Normal()`，适用于约 `1.6 pt` 主线。窄衬只保留足够的净空。
 - 配对横条用 `barh`，真实端值以 `vlines` 定帽。`FancyArrowPatch((before,y), (after,y), arrowstyle="-|>", mutation_scale=7, linewidth=.9, shrinkA=0, shrinkB=0)`。用 `ax.transData` 和 DPI 将端距换算为 pt，空间不足时画双端点及 Δ。
 - 内嵌键用可复用实际符号。预留共享 `fig.legend(frameon=False)`，调用 `canvas.draw()` 后读取文字和键的 `get_window_extent(renderer)`，按渲染字框定尾标密度与净距。
@@ -112,10 +112,10 @@ style = {
 1. **主画布** · 先声明实际槽位、纸底和 ROI／行轨／切片锚点。Python 各源按槽位的最终宽度建图，导出保留原 `viewBox` 和页幅。
 2. **导出锚点** · `fig.canvas.draw()` 后检查布局并冻结位置。`ax.transData.transform((x,y))` 得像素，按完整画布转 `(px/w,1-py/h)`，再乘 SVG 源框和目标槽。三维点先用 `proj3d.proj_transform(x,y,z,ax.get_proj())` 得投影二维分量，再转像素。换镜头重算，旋转 ROI 核四角。
 3. **嵌套矢量** · 用 `<svg x="…" y="…" width="…" height="…" viewBox="…">` 保持源纵横比。将所有 `id`、`url(#…)`、`href` 和 CSS ID 选择器加本层前缀。若留等比信箱边，锚点加上 `preserveAspectRatio` 对齐偏移。主画布单层管理外标及连线。
-4. **叠合验证** · Python 边界、图像裁框和外标共用源键。有字源保留为可编辑矢量，真实照片与密集数据层按 DPI 保留位图。尽量内嵌本地依赖，复核色尺、裁剪、公式字族及渲染结果。
+4. **叠合验证** · 数据边界、裁框和外标共用源键，优先内嵌本地依赖。浏览器导出等 `document.fonts.ready` 和图像加载，锁印刷宽及 `deviceScaleFactor`。核色尺、剪切、公式字族与终导。剪切、渐变或箭标异常时用 Chromium／Inkscape 复导，或用 librsvg 预览。
 
 ### 导出与无字素材
 
-- **HTML/SVG** · 浏览器等待 `document.fonts.ready` 和图像加载，固定印刷宽和 `deviceScaleFactor`。从独立 SVG 或浏览器 PDF 导出矢量，核页宽、边距、打印背景。带 `clipPath`、渐变或箭标的图若出现黑填、露边或缺尖，用 Chromium 或 Inkscape 复导，或用 librsvg 生成预览。检查 PDF MediaBox、嵌入字体与终导复渲染。SVG 可另存转曲出版副本，带字源用于编辑。
+- **成稿导出** · 同目录导出同名 PNG（嵌入实宽 `300–600 DPI`，供审片、预览及 Word）与矢量图。Python／混合用 `.pdf`，HTML/SVG 留 `.svg` 或出矢量 `.pdf`。Matplotlib 超密散点层设 `rasterized=True`，密集像元与体素可单层栅格化，照片用位图，文字、轴及可读轮廓用矢量。SVG 转曲另存，保留带字源。核印刷边距、背景及 PDF 的 MediaBox 和嵌字。LaTeX 插入矢量 PDF（SVG 可先转），核美赛整篇 PDF `≤20 MB`。
 - **TikZ** · 探测 `pdflatex`／`xelatex`／`tectonic`，用 `standalone` 编译。深色方程焦条留给主耦合，白节点用 `rounded corners=4pt, line width=.8pt`，正交端口可用 `|-` 和 `-|`。也可在 SVG 合并核字后的矢量公式。
 - **AI 无字＋精排** · 先定形体关系、视角、尺度和标注槽。形态或材质确需生成时，指定哑光局部材质、干净背景、留外标净空、无字无轴无箭头。校订形体后以 `<image>` 或 `imshow` 裁在本槽，SVG／TikZ 补真实标注。观测、标本、模拟结果和量尺来自对应的证据源。
